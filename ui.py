@@ -1,13 +1,27 @@
 import bpy
 from .config import CONFIG
 from . import rig_utils, dynamic_parent as dp
+from . import preview_collections
 
 
 def draw_shift_a_menu(self, context):
     layout = self.layout
     layout.separator()
-    layout.operator("azkirig.add_rig", text=CONFIG["shift_a_label"], icon="ARMATURE_DATA")
 
+    pcoll = preview_collections.get("main")
+
+    if pcoll and "azkirig" in pcoll:
+        layout.operator(
+            "azkirig.add_rig",
+            text=CONFIG["shift_a_label"],
+            icon_value=pcoll["azkirig"].icon_id
+        )
+    else:
+        layout.operator(
+            "azkirig.add_rig",
+            text=CONFIG["shift_a_label"],
+            icon="ARMATURE_DATA"
+        )
 
 def draw_section_header(layout, props, exp_prop: str, title: str, icon: str, reset_section: str = None):
     box = layout.box()

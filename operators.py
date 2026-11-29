@@ -6,7 +6,7 @@ from . import rig_utils, dynamic_parent as dp
 
 
 class AZKIRIG_OT_add_rig(bpy.types.Operator):
-    """Append AzkiRig Face from root blend file and apply initial settings"""
+    """Add a new AzkiRIG character"""
     bl_idname = "azkirig.add_rig"
     bl_label = CONFIG["shift_a_label"]
     bl_options = {"REGISTER", "UNDO"}
