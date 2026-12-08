@@ -78,74 +78,108 @@ class AZKIRIG_PT_main_panel(bpy.types.Panel):
             row.label(text="Arm Mode:")
             row.prop(props, "arm_mode", expand=True)
 
+
         # 2-5. FACE VISIBILITY
-        box, is_open = draw_section_header(layout, props, "exp_face_vis", "Face Visibility", "HIDE_OFF", "FACE_VIS")
-        if is_open:
-            grid = box.grid_flow(row_major=True, columns=2, even_columns=True, align=True)
-            grid.prop(props, "show_face", text="Face", toggle=True)
-            grid.prop(props, "show_eyebrow", text="Eyebrow", toggle=True)
-            grid.prop(props, "show_eye", text="Eye", toggle=True)
-            grid.prop(props, "show_mouth", text="Mouth", toggle=True)
+        box, is_open = draw_section_header(
+            layout, props, "exp_face_vis",
+            "Face Visibility", "HIDE_OFF", "FACE_VIS"
+        )
 
-        # 12-13. EYEBROW
-        box, is_open = draw_section_header(layout, props, "exp_eyebrow", "Eyebrow", "BRUSH_DATA", "EYEBROW")
         if is_open:
             col = box.column(align=True)
-            col.prop(props, "eyebrow_mode", expand=True)
-            if props.eyebrow_mode == "COLOR":
-                col.prop(props, "eyebrow_color", text="Color")
-            elif props.eyebrow_mode == "IMAGE":
-                col.template_ID(props, "eyebrow_image", open="image.open")
 
-        # 14-15. EYE & PUPIL
-        box, is_open = draw_section_header(layout, props, "exp_eye_pupil", "Eye & Pupil", "HIDE_OFF", "EYE_PUPIL")
-        if is_open:
-            col = box.column(align=True)
-            row = col.row(align=True)
-            row.prop(props, "eye_target", expand=True)
+            # Face toggle is always visible
+            col.prop(props, "show_face", text="Face", toggle=True)
 
-            if props.eye_target in {"EYE", "BOTH"}:
-                col.separator()
-                col.label(text="Eye:")
-                col.row(align=True).prop(props, "eye_mode", expand=True)
-                if props.eye_mode == "IMAGE":
-                    col.template_ID(props, "eye_image", open="image.open")
-                elif props.eye_mode == "COLOR":
-                    row = col.row(align=True)
-                    row.label(text="Eye Color:")
-                    row.prop(props, "eye_color", text="")
-
-            if props.eye_target in {"PUPIL", "BOTH"}:
-                col.separator()
-                col.label(text="Pupil:")
-                col.row(align=True).prop(props, "pupil_mode", expand=True)
-                if props.pupil_mode == "IMAGE":
-                    col.template_ID(props, "pupil_image", open="image.open")
-                elif props.pupil_mode == "COLOR":
-                    row = col.row(align=True)
-                    row.label(text="Pupil Color:")
-                    row.prop(props, "pupil_color", text="")
-
-        # 16. EMISSION + CUSTOM COLOR UNLINK/RELINK
-        box, is_open = draw_section_header(layout, props, "exp_emission", "Eye / Pupil Emission", "LIGHT_SUN", "EMISSION")
-        if is_open:
-            col = box.column(align=True)
-            col.prop(props, "emission_enabled", text="Enable Emission", toggle=True)
-            if props.emission_enabled:
-                row = col.row(align=True)
-                row.prop(props, "emission_target", expand=True)
-                col.separator()
-                col.prop(
-                    props,
-                    "emission_use_custom_color",
-                    text="Custom Emission Color",
-                    toggle=True,
-                    icon="UNLINKED" if props.emission_use_custom_color else "LINKED",
+            # Sub-options only appear when Face is enabled
+            if props.show_face:
+                grid = col.grid_flow(
+                    row_major=True,
+                    columns=2,
+                    even_columns=True,
+                    align=True
                 )
-                row2 = col.row(align=True)
-                if props.emission_use_custom_color:
-                    row2.prop(props, "emission_color", text="")
-                row2.prop(props, "emission_strength", text="Strength")
+                grid.prop(props, "show_eyebrow", text="Eyebrow", toggle=True)
+                grid.prop(props, "show_eye", text="Eye", toggle=True)
+                grid.prop(props, "show_mouth", text="Mouth", toggle=True)
+
+        # Face-related settings
+        if props.show_face:
+
+            # 12-13. EYEBROW
+            box, is_open = draw_section_header(
+                layout, props, "exp_eyebrow",
+                "Eyebrow", "BRUSH_DATA", "EYEBROW"
+            )
+            if is_open:
+                col = box.column(align=True)
+                col.prop(props, "eyebrow_mode", expand=True)
+
+                if props.eyebrow_mode == "COLOR":
+                    col.prop(props, "eyebrow_color", text="Color")
+                elif props.eyebrow_mode == "IMAGE":
+                    col.template_ID(props, "eyebrow_image", open="image.open")
+
+            # 14-15. EYE & PUPIL
+            box, is_open = draw_section_header(
+                layout, props, "exp_eye_pupil",
+                "Eye & Pupil", "HIDE_OFF", "EYE_PUPIL"
+            )
+            if is_open:
+                col = box.column(align=True)
+                row = col.row(align=True)
+                row.prop(props, "eye_target", expand=True)
+
+                if props.eye_target in {"EYE", "BOTH"}:
+                    col.separator()
+                    col.label(text="Eye:")
+                    col.row(align=True).prop(props, "eye_mode", expand=True)
+
+                    if props.eye_mode == "IMAGE":
+                        col.template_ID(props, "eye_image", open="image.open")
+                    elif props.eye_mode == "COLOR":
+                        row = col.row(align=True)
+                        row.label(text="Eye Color:")
+                        row.prop(props, "eye_color", text="")
+
+                if props.eye_target in {"PUPIL", "BOTH"}:
+                    col.separator()
+                    col.label(text="Pupil:")
+                    col.row(align=True).prop(props, "pupil_mode", expand=True)
+
+                    if props.pupil_mode == "IMAGE":
+                        col.template_ID(props, "pupil_image", open="image.open")
+                    elif props.pupil_mode == "COLOR":
+                        row = col.row(align=True)
+                        row.label(text="Pupil Color:")
+                        row.prop(props, "pupil_color", text="")
+
+            # 16. EMISSION
+            box, is_open = draw_section_header(
+                layout, props, "exp_emission",
+                "Eye / Pupil Emission", "LIGHT_SUN", "EMISSION"
+            )
+            if is_open:
+                col = box.column(align=True)
+                col.prop(props, "emission_enabled", text="Enable Emission", toggle=True)
+
+                if props.emission_enabled:
+                    row = col.row(align=True)
+                    row.prop(props, "emission_target", expand=True)
+                    col.separator()
+
+                    col.prop(
+                        props,
+                        "emission_use_custom_color",
+                        text="Custom Emission Color",
+                        toggle=True,
+                        icon="UNLINKED" if props.emission_use_custom_color else "LINKED",
+                    )
+
+                    row2 = col.row(align=True)
+                    if props.emission_use_custom_color:
+                        row2.prop(props, "emission_color", text="")
+                    row2.prop(props, "emission_strength", text="Strength")
 
         # 8-9. CAPE & ELYTRA
         box, is_open = draw_section_header(layout, props, "exp_accessories", "Cape & Elytra", "MOD_CLOTH", "ACCESSORIES")

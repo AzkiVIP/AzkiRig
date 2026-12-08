@@ -315,18 +315,44 @@ def apply_skin_texture(arm, props):
     apply_eye_pupil_style(arm, props)
 
 
+
 def apply_face_visibility(context, arm, props):
-    set_vl_checkbox_exclude(context, arm, CONFIG["vl_col_face"], not props.show_face)
-    set_bone_collection_visible(arm, CONFIG["bone_col_face"], props.show_face)
+    # Face master visibility
+    set_vl_checkbox_exclude(
+        context, arm, CONFIG["vl_col_face"], not props.show_face
+    )
+    set_bone_collection_visible(
+        arm, CONFIG["bone_col_face"], props.show_face
+    )
 
-    set_vl_checkbox_exclude(context, arm, CONFIG["vl_col_eyebrow"], not props.show_eyebrow)
-    set_bone_collection_visible(arm, CONFIG["bone_col_eyebrow"], props.show_eyebrow)
+    # Child visibility follows Face master toggle
+    set_vl_checkbox_exclude(
+        context, arm, CONFIG["vl_col_eyebrow"],
+        not (props.show_face and props.show_eyebrow)
+    )
+    set_bone_collection_visible(
+        arm, CONFIG["bone_col_eyebrow"],
+        props.show_face and props.show_eyebrow
+    )
 
-    set_vl_checkbox_exclude(context, arm, CONFIG["vl_col_eye"], not props.show_eye)
-    set_bone_collection_visible(arm, CONFIG["bone_col_eye"], props.show_eye)
+    set_vl_checkbox_exclude(
+        context, arm, CONFIG["vl_col_eye"],
+        not (props.show_face and props.show_eye)
+    )
+    set_bone_collection_visible(
+        arm, CONFIG["bone_col_eye"],
+        props.show_face and props.show_eye
+    )
 
-    set_vl_checkbox_exclude(context, arm, CONFIG["vl_col_mouth"], not props.show_mouth)
-    set_bone_collection_visible(arm, CONFIG["bone_col_mouth"], props.show_mouth)
+    set_vl_checkbox_exclude(
+        context, arm, CONFIG["vl_col_mouth"],
+        not (props.show_face and props.show_mouth)
+    )
+    set_bone_collection_visible(
+        arm, CONFIG["bone_col_mouth"],
+        props.show_face and props.show_mouth
+    )
+
 
 
 def apply_accessories_visibility(context, arm, props):

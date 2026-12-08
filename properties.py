@@ -121,7 +121,7 @@ class AZKIRIG_PG_properties(bpy.types.PropertyGroup):
             ("COLOR", "Color", "Use a solid eyebrow color"),
             ("IMAGE", "Image", "Use a custom eyebrow image"),
         ],
-        default="SKIN",
+        default="COLOR",
         update=on_update_eyebrow,
     )
 
